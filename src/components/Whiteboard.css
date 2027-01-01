@@ -1,0 +1,12 @@
+/* The StepLab Whiteboard (/whiteboard): Excalidraw fills the page under a small bar. */
+.whiteboard-page { display: flex; flex-direction: column; min-height: 100vh }
+.wb-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; padding: 14px max(5vw, 16px) 6px }
+.wb-bar h1 { margin: 0; font-size: 24px; flex: 1 1 auto }
+.wb-credit { font-size: 14px; color: var(--muted, inherit); opacity: .8; text-decoration: underline; text-underline-offset: 3px }
+.wb-credit:hover { opacity: 1 }
+.wb-actions { display: flex; gap: 10px }
+.wb-note { margin: 0; padding: 0 max(5vw, 16px) 10px; font-size: 14px; opacity: .75 }
+.wb-canvas { position: relative; flex: 1; min-height: 560px; border-top: 1px solid var(--line) }
+.wb-canvas > .excalidraw { position: absolute; inset: 0 }
+.wb-loading { margin: 48px auto; text-align: center; opacity: .7 }
+.wb-notice { max-width: 640px; margin: 48px auto; padding: 20px 24px; border: 1px solid var(--line); border-radius: 14px; font-size: 17px; line-height: 1.55; text-align: center }

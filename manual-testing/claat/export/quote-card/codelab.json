@@ -1,0 +1,25 @@
+{
+  "environment": "web",
+  "format": "html",
+  "prefix": "https://storage.googleapis.com",
+  "mainga": "UA-49880327-14",
+  "updated": "2026-12-31T21:30:00-08:00",
+  "id": "quote-card",
+  "duration": 29,
+  "title": "Build a Quote Card Web Page",
+  "summary": "A small test codelab for StepLab's CLaaT converter. Build a quote card web page with HTML, CSS and JavaScript.",
+  "source": "quote-card.md",
+  "theme": "",
+  "status": [
+    "draft"
+  ],
+  "category": [
+    "web",
+    "beginner"
+  ],
+  "tags": [
+    "web"
+  ],
+  "feedback": "https://github.com/sdkdeepa/steplab/issues",
+  "url": "quote-card"
+}

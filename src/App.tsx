@@ -4,6 +4,7 @@ import { store } from './lib/storage'
 import { Home } from './components/Home'
 import { FormatPage } from './components/FormatPage'
 import { Viewer } from './components/Viewer'
+import { Whiteboard } from './components/Whiteboard'
 import template from './labs/template.md?raw'
 import sample from './labs/example-steplab.md?raw'
 import { currentRoute, setAddress, type Route } from './lib/routes'
@@ -22,7 +23,10 @@ export default function App() {
     return location.hash.startsWith('#step-') ? saved : null
   })
   const [error, setError] = useState<string | null>(null)
-  const [page, setPage] = useState<'home' | 'format'>(() => (currentRoute() === 'format' ? 'format' : 'home'))
+  const [page, setPage] = useState<'home' | 'format' | 'whiteboard'>(() => {
+    const route = currentRoute()
+    return route === 'format' || route === 'whiteboard' ? route : 'home'
+  })
   const lab = useMemo(() => (source == null ? null : parseLab(source)), [source])
   const [upload, setUpload] = useState<{ files: File[]; error: string | null } | null>(null)
   const imageInput = useRef<HTMLInputElement>(null)
@@ -89,6 +93,13 @@ export default function App() {
     window.scrollTo({ top: 0 })
   }
 
+  function goWhiteboard() {
+    setAddress('whiteboard')
+    setPage('whiteboard')
+    setSource(null)
+    window.scrollTo({ top: 0 })
+  }
+
   const nav = {
     onHome: goHome,
     onUpload: () => setUpload({ files: [], error: null }),
@@ -98,12 +109,15 @@ export default function App() {
       open(template, 'template.md')
     },
     onFormat: goFormat,
+    onWhiteboard: goWhiteboard,
   }
 
   return (
     <>
       {lab && source != null ? (
         <Viewer lab={lab} source={source} onSourceChange={setSource} nav={nav} assets={assets} onAddImages={nav.onAddImages} />
+      ) : page === 'whiteboard' ? (
+        <Whiteboard nav={nav} />
       ) : page === 'format' ? (
         <FormatPage onOpen={open} nav={nav} />
       ) : (

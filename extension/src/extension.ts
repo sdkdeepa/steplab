@@ -152,7 +152,7 @@ class Preview {
     return this.ready ? Promise.resolve() : new Promise((r) => this.readyWaiters.push(r))
   }
 
-  async exportHtml(): Promise<void> {
+  async exportHtml(whiteboard: boolean): Promise<void> {
     await this.whenReady()
     if (Preview.current !== this) return
     return new Promise((resolve) => {
@@ -168,7 +168,7 @@ class Preview {
         clearTimeout(timer)
         resolve()
       }
-      this.panel.webview.postMessage({ type: 'export' })
+      this.panel.webview.postMessage({ type: 'export', whiteboard })
     })
   }
 
@@ -688,6 +688,23 @@ class StepSymbols implements vscode.DocumentSymbolProvider {
   }
 }
 
+/** Asked on every Export as HTML, like Download HTML on the website. undefined = cancelled. */
+export const WHITEBOARD_ADD = 'Add whiteboard button'
+export const WHITEBOARD_SKIP = 'Export without it'
+async function askWhiteboard(): Promise<boolean | undefined> {
+  const pick = await vscode.window.showInformationMessage(
+    'Add a whiteboard to your workshop?',
+    {
+      modal: true,
+      detail:
+        'Adds a "Draw to explain" button under the steps of your downloaded StepLab HTML. It opens the StepLab Whiteboard in a new tab, so you can sketch ideas live while you teach. Powered by Excalidraw. Needs internet. Shows on computers only, not on phones.',
+    },
+    WHITEBOARD_ADD,
+    WHITEBOARD_SKIP,
+  )
+  return pick === undefined ? undefined : pick === WHITEBOARD_ADD
+}
+
 export function activate(ctx: vscode.ExtensionContext) {
   const diagnostics = vscode.languages.createDiagnosticCollection('steplab')
   ctx.subscriptions.push(diagnostics)
@@ -709,7 +726,9 @@ export function activate(ctx: vscode.ExtensionContext) {
       const doc = activeLab()
       if (!doc && !Preview.current) return vscode.window.showInformationMessage('Open a markdown (.md) lab file first.')
       const p = doc ? Preview.show(ctx, doc) : Preview.current!
-      await vscode.window.withProgress({ location: vscode.ProgressLocation.Notification, title: 'StepLab: building HTML…' }, () => p.exportHtml())
+      const whiteboard = await askWhiteboard()
+      if (whiteboard === undefined) return // closed the question: no export
+      await vscode.window.withProgress({ location: vscode.ProgressLocation.Notification, title: 'StepLab: building HTML…' }, () => p.exportHtml(whiteboard))
     }),
 
     vscode.commands.registerCommand('steplab.newLab', async () => {
@@ -744,9 +763,11 @@ export function activate(ctx: vscode.ExtensionContext) {
       if (!out) return
       const doc = await vscode.workspace.openTextDocument(out)
       const preview = Preview.show(ctx, doc)
+      const whiteboard = await askWhiteboard()
+      if (whiteboard === undefined) return // closed the question: the .steplab.md is kept, no HTML
       await vscode.window.withProgress(
         { location: vscode.ProgressLocation.Notification, title: 'StepLab: converting and building HTML…' },
-        () => preview.exportHtml(),
+        () => preview.exportHtml(whiteboard),
       )
     }),
 

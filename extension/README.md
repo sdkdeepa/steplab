@@ -39,7 +39,7 @@ Open the Command Palette with `Ctrl+Shift+P`, or `Cmd+Shift+P` on Mac.
 | `StepLab: New Lab from Template` | Opens a new lab that shows every feature. |
 | `StepLab: Open Preview to the Side` | Shows the lab beside your file (`Cmd+Alt+L` / `Ctrl+Alt+L`). |
 | `StepLab: Insert Next Step` | Adds `## Step N:` with the right number (`Cmd+Alt+S` / `Ctrl+Alt+S`). |
-| `StepLab: Export as HTML` | Saves the lab as one HTML file, images included. |
+| `StepLab: Export as HTML` | Saves the lab as one HTML file, images included. Asks whether to add a **Draw to explain** whiteboard button. |
 | `StepLab: Reopen Downloaded StepLab HTML for Editing` | Turns a downloaded StepLab HTML file back into an editable `.md`, with its images. |
 | `StepLab: Open Lab Notebook in Editor` | Saves the lab's `colab:` notebook next to the lab and opens it here. |
 | `StepLab: Convert CLaaT Codelab to StepLab` | Turns a CLaaT codelab into an editable StepLab `.md`. |
@@ -49,7 +49,7 @@ Open the Command Palette with `Ctrl+Shift+P`, or `Cmd+Shift+P` on Mac.
 
 - **Live preview beside your file.** Steps, progress, time left, copyable code, callouts, slides with arrow buttons, YouTube videos, and the "Congratulations!" pop-up at the end. It follows your editor's light or dark theme.
 - **Follows your cursor.** Move into `## Step 3` and the preview shows Step 3. Click a step in the preview and the editor jumps to it.
-- **Export as HTML.** Saves one self-contained file, with images packed in, that you can host anywhere or send to attendees.
+- **Export as HTML.** Saves one self-contained file, with images packed in, that you can host anywhere or send to attendees. It asks whether to add a **Draw to explain** button, which opens the StepLab Whiteboard (powered by Excalidraw, needs internet, computers only) in a new tab.
 - **New Lab from Template.** Opens a lab that demonstrates every feature.
 - **Insert Next Step** (`Ctrl+Alt+S` / `Cmd+Alt+S`) adds `## Step N:` with the right number.
 - **Snippets:** `steplab` (new lab), `step0`, `step`, `slides`, `youtube`, `note`, `tip`, `warning`. In markdown files, type the name and press `Ctrl+Space` to see them (markdown hides suggestions by default).

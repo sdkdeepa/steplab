@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
-import { install, pwaState, subscribe } from '../lib/pwa'
+import { install, isDesktop, pwaState, subscribe } from '../lib/pwa'
 
 export interface NavActions {
   onHome: () => void
   onUpload: () => void
   onTemplate: () => void
   onFormat: () => void
+  /** The StepLab Whiteboard: computers only, so phones and tablets don't get the link. */
+  onWhiteboard?: () => void
   onAddImages?: () => void
 }
 
@@ -17,8 +19,8 @@ function Item({ label, onClick }: { label: string; onClick: () => void }) {
   )
 }
 
-/** Home · Upload .md · Start from a template · Format (· Install app, on desktop when the browser offers it). Inline on wide screens, a menu on narrow ones. */
-export function NavLinks({ onHome, onUpload, onTemplate, onFormat, variant }: NavActions & { variant: 'home' | 'lab' }) {
+/** Home · Upload .md · Start from a template · Format · Whiteboard (computers only) (· Install app, on desktop when the browser offers it). Inline on wide screens, a menu on narrow ones. */
+export function NavLinks({ onHome, onUpload, onTemplate, onFormat, onWhiteboard, variant }: NavActions & { variant: 'home' | 'lab' }) {
   const [open, setOpen] = useState(false)
   const { canInstall } = useSyncExternalStore(subscribe, pwaState)
   const wrap = useRef<HTMLDivElement>(null)
@@ -48,6 +50,7 @@ export function NavLinks({ onHome, onUpload, onTemplate, onFormat, variant }: Na
       <Item label="Upload markdown" onClick={run(onUpload)} />
       <Item label="Start from a template" onClick={run(onTemplate)} />
       <Item label="Format" onClick={run(onFormat)} />
+      {onWhiteboard && isDesktop() && <Item label="Whiteboard" onClick={run(onWhiteboard)} />}
       {canInstall && <Item label="Install app" onClick={run(() => void install())} />}
     </>
   )

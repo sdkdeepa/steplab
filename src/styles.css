@@ -57,8 +57,6 @@ button { font: inherit; cursor: pointer }
 .btn-ghost:hover { border-color: var(--card-ink) }
 .btn-ghost-dark { background: transparent; color: var(--text); border-color: var(--line) }
 .btn-outline { background: transparent; color: var(--text); border-color: var(--text) }
-.btn-bar { background: transparent; color: var(--chrome-ink); border-color: var(--chrome-line) }
-.btn-bar.active, .btn-bar:hover { border-color: var(--chrome-ink) }
 .btn-small { min-height: 36px; padding: 0 12px; font-size: 14px; border-radius: 9px; background: var(--soft); color: var(--text) }
 .link.inline { padding: 0; min-height: 0; font-size: inherit; color: var(--red) }
 .link { background: none; border: 0; padding: 6px 2px; color: var(--card-ink); text-decoration: underline; text-underline-offset: 3px; font-size: 14px; min-height: 36px }
@@ -187,17 +185,16 @@ button { font: inherit; cursor: pointer }
 }
 
 /* ---------- viewer ---------- */
-.bar { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 14px; padding: 10px max(3vw, 14px); background: var(--chrome); color: var(--chrome-ink); border-bottom: 1px solid var(--chrome-line) }
-.bar-brand { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; border: 0; background: var(--chrome-hover); color: var(--chrome-ink) }
-.bar-actions { margin-left: auto }
 
 /* lab title: top of the page, centered on desktop, left on phones */
 .lab-head { grid-column: 1 / -1; text-align: center; padding: 4px 0 6px }
 .lab-head h1 { font-size: clamp(26px, 3.2vw, 38px); font-weight: 800; margin: 0 auto 6px; max-width: 46ch; text-wrap: balance }
 .lab-head p { margin: 0; color: var(--mute); font-size: 15px; font-variant-numeric: tabular-nums }
-.bar-actions { display: flex; gap: 8px }
-.progress { position: sticky; top: 64px; z-index: 19; height: 4px; background: var(--line) }
-.progress i { display: block; height: 100%; background: var(--red); transition: width .4s cubic-bezier(.2, .8, .2, 1) }
+/* The lab page's top bar is the same as every page's; it stays visible while scrolling */
+.lab-nav { position: sticky; top: 0; z-index: 30 }
+/* Edit and Download HTML sit above the lab title */
+.lab-actions { display: flex; justify-content: flex-end; gap: 8px; margin: 0 0 14px }
+.lab-actions .btn-ghost-dark.active { border-color: var(--text); background: var(--soft) }
 
 .layout { display: grid; grid-template-columns: minmax(0, 280px) minmax(0, 1fr); gap: clamp(20px, 3vw, 40px); max-width: 1320px; margin: 0 auto; padding: clamp(18px, 3vw, 36px) max(3vw, 14px) 120px }
 .with-editor .layout { grid-template-columns: minmax(0, 240px) minmax(0, 1fr) minmax(0, 440px) }
@@ -366,7 +363,7 @@ button { font: inherit; cursor: pointer }
   .rail button:hover { background: transparent }
   .editor textarea { font-size: 16px }
 }
-.home-nav, .bar { padding-top: max(10px, env(safe-area-inset-top)); padding-left: max(3vw, 14px, env(safe-area-inset-left)); padding-right: max(3vw, 14px, env(safe-area-inset-right)) }
+.home-nav { padding-top: max(10px, env(safe-area-inset-top)); padding-left: max(3vw, 14px, env(safe-area-inset-left)); padding-right: max(3vw, 14px, env(safe-area-inset-right)) }
 .pager { padding-bottom: max(12px, env(safe-area-inset-bottom)) }
 .toast { bottom: calc(92px + env(safe-area-inset-bottom)) }
 
@@ -383,7 +380,7 @@ button { font: inherit; cursor: pointer }
 @media (max-width: 1100px) {
   .with-editor .layout { grid-template-columns: minmax(0, 1fr) }
   .with-editor .rail { display: none }
-  .editor { position: fixed; inset: var(--bar-h, 64px) 0 0 auto; width: min(480px, 100vw); height: calc(100dvh - var(--bar-h, 64px)); z-index: 18; border-radius: 0; grid-template-rows: auto 1fr auto; padding-bottom: max(16px, env(safe-area-inset-bottom)) }
+  .editor { position: fixed; inset: var(--bar-h, 73px) 0 0 auto; width: min(480px, 100vw); height: calc(100dvh - var(--bar-h, 73px)); z-index: 18; border-radius: 0; grid-template-rows: auto 1fr auto; padding-bottom: max(16px, env(safe-area-inset-bottom)) }
   .editor textarea { height: auto }
 }
 @media (max-width: 860px) {
@@ -400,7 +397,7 @@ button { font: inherit; cursor: pointer }
   .pager-dots { display: none }
 }
 @media (max-width: 600px) {
-  :root { --bar-h: 60px }
+  :root { --bar-h: 73px }
   /* home */
   .hero { padding-top: 28px; gap: 24px }
   .hero h1 { font-size: 34px; margin-bottom: 12px }
@@ -413,22 +410,13 @@ button { font: inherit; cursor: pointer }
   .illo { max-width: 260px }
   .how-grid article { padding: 18px }
   .home-foot { flex-direction: column }
-  /* viewer: one compact header row */
-  .bar { gap: 10px; padding-bottom: 8px; min-height: 60px }
-  .bar-brand { display: none }
   .navlinks-toggle { width: 42px; height: 42px }
-  .navlinks-lab .navlinks-menu { position: fixed; left: 10px; right: 10px; top: calc(66px + env(safe-area-inset-top)); min-width: 0 }
   .lab-foot { justify-content: center; text-align: center }
   .lab-head { text-align: left; padding: 0 2px }
   .lab-head h1 { font-size: 24px; margin: 0 0 4px; max-width: none }
+  .lab-actions { justify-content: flex-start; margin-bottom: 12px }
+  .lab-actions .btn { flex: 1 1 0; min-width: 0; min-height: 46px; padding: 0 12px }
   .lab-head p { font-size: 13px }
-  .bar-actions { gap: 6px }
-  .bar-actions .btn { min-width: 44px; min-height: 44px; padding: 0; border-radius: 12px }
-  .bar-theme { width: 42px; height: 42px }
-  .bar-actions .btn { min-width: 42px; min-height: 42px }
-  .bar { gap: 8px }
-  .bar-actions .lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
-  .progress { top: calc(60px + env(safe-area-inset-top)) }
   .layout { padding: 14px 12px calc(100px + env(safe-area-inset-bottom)); gap: 10px }
   .sheet { padding: 22px 18px; border-radius: 16px }
   .sheet > h2 { font-size: 28px; margin-bottom: 18px }
@@ -447,7 +435,7 @@ button { font: inherit; cursor: pointer }
   .deck-thumb { width: 72px }
   .copyright { font-size: 12px }
   /* editor fills the screen; 16px text stops iOS zooming in on focus */
-  .editor { inset: calc(60px + env(safe-area-inset-top)) 0 0 0; width: 100vw; height: calc(100dvh - 60px - env(safe-area-inset-top)); padding: 12px 12px max(12px, env(safe-area-inset-bottom)) }
+  .editor { inset: calc(73px + env(safe-area-inset-top)) 0 0 0; width: 100vw; height: calc(100dvh - 73px - env(safe-area-inset-top)); padding: 12px 12px max(12px, env(safe-area-inset-bottom)) }
   .editor textarea { font-size: 16px; padding: 12px }
   .editor-head .btn-done { background: var(--red); color: #fff }
   .pager { gap: 10px; padding-left: 12px; padding-right: 12px }
@@ -456,10 +444,6 @@ button { font: inherit; cursor: pointer }
   .congrats { padding: 32px 20px 20px }
   .congrats h2 { font-size: 30px }
   .congrats-actions .btn { min-height: 50px }
-}
-@media (max-width: 359px) {
-  .bar-theme { display: none }
-  .bar-actions .btn { min-width: 42px; min-height: 42px }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important }
@@ -471,3 +455,40 @@ button { font: inherit; cursor: pointer }
 .app-status-msg { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border: 1px solid #ffffff22; border-radius: 12px; background: var(--ink); color: #fff; font-size: 14px; box-shadow: var(--shadow); animation: fade .2s }
 .app-status-msg .btn { flex: none }
 .app-status-offline { background: #3a2a00; border-color: #ffcc4d55 }
+
+/* ---- Lab page: two columns, only the step scrolls (website, desktop app, Docker, extension preview) ----
+   Like Google's codelabs: the window never scrolls. The step list stays in place (and scrolls on its own
+   if it's long), and the step column on the right scrolls. Back / Next only reset the step column, so
+   the header, the step list and the pager never move. Phones get one column, with the steps as a row of
+   titles pinned at the top. */
+.lab-shell { height: 100vh; height: 100dvh; display: flex; flex-direction: column; overflow: hidden }
+.lab-shell > .layout { flex: 1; min-height: 0; width: 100%; box-sizing: border-box; grid-template-rows: minmax(0, 1fr); padding-top: 0; padding-bottom: 0 }
+.lab-shell .rail { min-height: 0; overflow-y: auto; padding: clamp(18px, 3vw, 36px) 2px 24px; scrollbar-width: thin; overscroll-behavior: contain }
+.lab-shell .rail ol { position: static }
+.lab-shell .pane { min-height: 0; overflow-y: auto; padding: clamp(18px, 3vw, 36px) 4px 40px; scrollbar-width: thin; overscroll-behavior: contain }
+.lab-shell .pane:focus { outline: none }
+.lab-shell .pane > .lab-head { margin-bottom: 18px }
+.lab-shell > .pager { position: static; flex: none }
+/* Steps appear in place (no slide), so nothing jumps */
+.lab-shell .sheet { animation: fade .2s ease }
+@keyframes fade { from { opacity: 0 } }
+@media (min-width: 1101px) {
+  .lab-shell .editor { position: static; align-self: stretch; min-height: 0; display: flex; flex-direction: column; margin: clamp(18px, 3vw, 36px) 0 24px }
+  .lab-shell .editor textarea { flex: 1; height: auto; min-height: 0; resize: none }
+}
+@media (max-width: 860px) {
+  .lab-shell > .layout { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: 8px; padding-top: 10px }
+  .lab-shell .rail { overflow: visible; padding: 0 }
+  .lab-shell .pane { padding: 4px 0 24px }
+  /* the steps as a row of titles you can swipe through */
+  .lab-shell .rail .rail-text { display: block; padding: 0 }
+  .lab-shell .rail small { display: none }
+  .lab-shell .rail-title { max-width: 230px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px }
+  .lab-shell .rail button { width: auto; gap: 8px; padding: 6px 14px 6px 6px; border: 1px solid var(--line); border-radius: 999px; background: var(--paper) }
+  .lab-shell .rail li.on button { border-color: var(--red); background: var(--paper) }
+  .lab-shell .rail li { flex: none }
+}
+@media print {
+  .lab-shell { height: auto; overflow: visible; display: block }
+  .lab-shell .pane, .lab-shell .rail { overflow: visible }
+}

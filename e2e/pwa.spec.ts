@@ -76,12 +76,33 @@ test.describe('desktop', () => {
     await page.locator('input[type=file][accept^=".md"]').setInputFiles(BASIC_LAB)
     await page.getByRole('button', { name: 'Open lab' }).click()
     await expect(page.locator('.lab-head h1')).toHaveText('Basic StepLab lab')
-    const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Download HTML' }).click()])
+    const downloading = page.waitForEvent('download')
+    await page.getByRole('button', { name: 'Download HTML' }).click()
+    await page.getByRole('button', { name: 'Download without it' }).click()
+    const download = await downloading
     expect(download.suggestedFilename()).toBe('basic-steplab-lab.html')
     await download.delete()
 
     await context.setOffline(false)
     await expect(page.getByText("You're offline.")).toBeHidden()
+  })
+
+  test('the Whiteboard works offline in the desktop app, even if it was never opened before', async ({ page, context }) => {
+    await waitForApp(page)
+    await context.setOffline(true)
+    await page.setViewportSize({ width: 1280, height: 800 })
+    await page.goto('./whiteboard') // served by the app's own offline copy
+    await expect(page.getByRole('heading', { name: 'Whiteboard', exact: true })).toBeVisible()
+    await expect(page.getByRole('link', { name: 'Powered by Excalidraw' })).toBeVisible()
+    await expect(page.locator('.excalidraw canvas').first()).toBeVisible()
+    await page.getByTitle(/^Rectangle/).click()
+    await page.mouse.move(500, 420)
+    await page.mouse.down()
+    await page.mouse.move(660, 530, { steps: 6 })
+    await page.mouse.up()
+    await expect
+      .poll(() => page.evaluate(() => (JSON.parse(localStorage.getItem('steplab:whiteboard:default') || '{"elements":[]}').elements as { type: string }[]).map((e) => e.type)))
+      .toEqual(['rectangle'])
   })
 
   test('a new version offers Reload, and Reload switches to it', async ({ page }) => {

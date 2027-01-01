@@ -38,3 +38,21 @@ test('the theme switch is remembered after a reload', async ({ page, home }) => 
   await page.reload()
   expect(await home.theme()).toBe(after)
 })
+
+test('the top bar is the same on every page: its links never move, and Edit / Download HTML sit above the lab title', async ({ page, home }) => {
+  await page.setViewportSize({ width: 1280, height: 800 })
+  const links = page.locator('header.home-nav .home-nav-right')
+  await home.goto()
+  const onHome = await links.boundingBox()
+  await page.getByRole('navigation', { name: 'Main' }).getByRole('button', { name: 'Start from a template' }).click()
+  await expect(page).toHaveURL(/\/sample-template$/)
+  const onLab = await links.boundingBox()
+  expect(onLab).toEqual(onHome)
+
+  const actions = await page.locator('.lab-actions').boundingBox()
+  const title = await page.locator('.lab-head h1').boundingBox()
+  expect(actions!.y + actions!.height).toBeLessThanOrEqual(title!.y)
+  await expect(page.locator('.lab-actions').getByRole('button', { name: 'Edit markdown' })).toBeVisible()
+  await expect(page.locator('.lab-actions').getByRole('button', { name: 'Download HTML' })).toBeVisible()
+  await expect(page.locator('.progress')).toHaveCount(0) // one progress indicator: the dots by Next
+})
