@@ -50,12 +50,22 @@ export class LabViewer {
     return this.stepList.getByRole('button', { name }).click()
   }
 
-  async downloadHtml(): Promise<SavedFile> {
-    const [download] = await Promise.all([
-      this.page.waitForEvent('download'),
-      this.page.getByRole('button', { name: 'Download HTML' }).click(),
-    ])
-    return this.scratch.save(download)
+  /** The question asked on every Download HTML (computers only): add the "Draw to explain" whiteboard button? */
+  get whiteboardQuestion() {
+    return this.page.getByRole('dialog', { name: 'Add a whiteboard to your workshop?' })
+  }
+
+  /**
+   * Downloads the lab as one HTML file. On a computer it answers the whiteboard question
+   * (no button unless `whiteboard` is true); on a phone there is no question.
+   */
+  async downloadHtml({ whiteboard = false }: { whiteboard?: boolean } = {}): Promise<SavedFile> {
+    const download = this.page.waitForEvent('download')
+    await this.page.getByRole('button', { name: 'Download HTML' }).click()
+    if (await this.page.evaluate(() => matchMedia('(hover: hover) and (pointer: fine)').matches && !/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent))) {
+      await this.whiteboardQuestion.getByRole('button', { name: whiteboard ? 'Add whiteboard button' : 'Download without it' }).click()
+    }
+    return this.scratch.save(await download)
   }
 
   async openEditor() {

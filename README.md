@@ -42,8 +42,10 @@ npm run dev        # open http://localhost:5173
 - **Try the sample lab** opens a short real example (`/sample`).
 - **Format** shows every rule of the lab format, with an example and the mobile languages (`/format`).
 - **Upload a markdown file** opens a pop-up with two tabs: **StepLab lab** and **Old CLaaT codelab**. Drag in your `.md` file **and its images** together, or browse for them. Labs downloaded from StepLab (`.html`) can be uploaded too, and they reopen for editing with their images.
+- **Two columns, like Google's codelabs:** the steps stay on the left and only the step on the right scrolls, so **Next** and **Back** never make the page jump. **Page Down** and **Space** scroll the step. On phones, the steps are a row of titles at the top. The same goes for downloaded StepLab HTML and the extension preview.
 - **Edit** shows the markdown beside the lab with a live preview, and **Save .md** downloads it.
-- **Download HTML** saves one self-contained file, with images packed in.
+- **Download HTML** saves one self-contained file, with images packed in. When learners scroll to the end of the last step, it congratulates them by itself.
+- **Whiteboard** (computers only) at `/whiteboard`: draw live while you teach, powered by [Excalidraw](https://excalidraw.com) (MIT), built into StepLab. Your drawing stays in your browser, and **Download .excalidraw** saves a copy. It works offline in the desktop app. Every **Download HTML** asks whether to add a **Draw to explain** button under the steps of the downloaded StepLab HTML, which opens the Whiteboard in a new tab (so that button needs internet). Phones get neither.
 
 ### Use it as a desktop app (works offline)
 

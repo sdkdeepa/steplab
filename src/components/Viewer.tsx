@@ -10,6 +10,9 @@ import { COLAB_LABEL, COLAB_TITLE } from '../lib/colab'
 import '../sandbox.css'
 import { downloadFile } from '../lib/storage'
 import { Congrats } from './Congrats'
+import { DownloadDialog } from './DownloadDialog'
+import { isDesktop } from '../lib/pwa'
+import { focusPaneAfterPager, scrollPaneForKey } from '../lib/paneScroll'
 import { Logo } from './Logo'
 import { NavLinks, type NavActions } from './NavLinks'
 import { ThemeToggle } from './ThemeToggle'
@@ -37,6 +40,8 @@ export function Viewer({ lab, source, onSourceChange, nav, assets = {}, onAddIma
   const [done, setDone] = useState(false)
   const [toast, setToast] = useState<string | null>(null)
   const article = useRef<HTMLElement>(null)
+  const pane = useRef<HTMLDivElement>(null)
+  const railNav = useRef<HTMLElement>(null)
 
   const steps = lab.steps
   const count = steps.length
@@ -54,10 +59,19 @@ export function Viewer({ lab, source, onSourceChange, nav, assets = {}, onAddIma
       const next = Math.max(0, Math.min(n, count - 1))
       setIndex(next)
       history.replaceState(null, '', `${location.pathname}${location.search}${next ? `#step-${next + 1}` : ''}`)
-      window.scrollTo({ top: 0, behavior: 'smooth' })
+      if (pane.current) pane.current.scrollTop = 0 // only the step column; instant, so nothing glides
+      focusPaneAfterPager(pane.current)
     },
     [count],
   )
+
+  // Phones: the steps are a row of titles; keep the current one in view (without moving anything else).
+  useEffect(() => {
+    const row = railNav.current?.querySelector('ol')
+    const on = row?.querySelector<HTMLElement>('li.on')
+    if (!row || !on || row.scrollWidth <= row.clientWidth) return
+    row.scrollLeft += on.getBoundingClientRect().left - row.getBoundingClientRect().left - (row.clientWidth - on.offsetWidth) / 2
+  }, [i])
 
   useEffect(() => {
     document.title = lab.title
@@ -100,6 +114,7 @@ export function Viewer({ lab, source, onSourceChange, nav, assets = {}, onAddIma
       if (t.closest('textarea,input,[data-deck]')) return
       if (e.key === 'ArrowRight') (last ? setDone(true) : go(i + 1))
       if (e.key === 'ArrowLeft' && i > 0) go(i - 1)
+      scrollPaneForKey(pane.current, e) // Page Down, Space… read the step
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
@@ -148,10 +163,15 @@ export function Viewer({ lab, source, onSourceChange, nav, assets = {}, onAddIma
     else if (i > 0) go(i - 1)
   }
 
-  const downloadHtml = async () => {
+  // Computers are asked whether to add the "Draw to explain" whiteboard button; phones download straight away.
+  const [askWhiteboard, setAskWhiteboard] = useState(false)
+  const startDownload = () => (isDesktop() ? setAskWhiteboard(true) : void downloadHtml(false))
+
+  const downloadHtml = async (whiteboard: boolean) => {
+    setAskWhiteboard(false)
     try {
       setToast('Packing images into one file…')
-      const html = await exportLabHtml(lab, clean, source)
+      const html = await exportLabHtml(lab, clean, source, { whiteboard })
       downloadFile(`${slugify(lab.title)}.html`, html, 'text/html')
       setToast('Downloaded a single HTML file. Open it anywhere.')
     } catch {
@@ -166,39 +186,57 @@ export function Viewer({ lab, source, onSourceChange, nav, assets = {}, onAddIma
   }, [go])
 
   return (
-    <div className={`viewer${editing ? ' with-editor' : ''}`}>
-      <header className="bar">
-        <button className="bar-brand" onClick={onExit} aria-label="Back to StepLab home">
-          <Logo size={24} />
-        </button>
-        <NavLinks {...nav} variant="lab" />
-        <div className="bar-actions">
-          <button
-            className={`btn btn-bar${editing ? ' active' : ''}`}
-            onClick={() => setEditing((v) => !v)}
-            aria-pressed={editing}
-            aria-label="Edit markdown"
-          >
-            <svg className="ico" viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4" />
-            </svg>
-            <span className="lbl">Edit</span>
-          </button>
-          <button className="btn btn-red" onClick={downloadHtml} disabled={!count} aria-label="Download HTML">
-            <svg className="ico" viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M12 4v11m-5-5 5 5 5-5M5 20h14" />
-            </svg>
-            <span className="lbl">Download HTML</span>
-          </button>
-          <ThemeToggle className="bar-theme" />
+    <div className={`viewer lab-shell${editing ? ' with-editor' : ''}`}>
+      {/* Same top bar as every other StepLab page, so the links never move. */}
+      <header className="home-nav lab-nav">
+        <a className="brand" href="#" onClick={(e) => { e.preventDefault(); onExit() }}>
+          <Logo /> StepLab
+        </a>
+        <div className="home-nav-right">
+          <NavLinks {...nav} variant="home" />
+          <ThemeToggle />
         </div>
       </header>
-      <div className="progress" aria-hidden="true">
-        <i style={{ width: count ? `${((i + 1) / count) * 100}%` : 0 }} />
-      </div>
 
       <div className="layout">
+        <nav className="rail" aria-label="Steps" ref={railNav}>
+          <ol>
+            {steps.map((s, n) => (
+              <li key={n} className={n === i ? 'on' : n < i ? 'done' : ''}>
+                <button onClick={() => go(n)} aria-current={n === i ? 'step' : undefined} aria-label={`${s.label}: ${s.title}`}>
+                  <span className="dot">{n < i ? '✓' : s.badge}</span>
+                  <span className="rail-text">
+                    <span className="rail-title">{s.title}</span>
+                    {s.duration > 0 && <small>{s.duration} min</small>}
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ol>
+        </nav>
+
+        {/* Only this column scrolls: Back / Next reset it, nothing else moves */}
+        <div className="pane" ref={pane} tabIndex={-1}>
         <div className="lab-head">
+          <div className="lab-actions">
+            <button
+              className={`btn btn-ghost-dark${editing ? ' active' : ''}`}
+              onClick={() => setEditing((v) => !v)}
+              aria-pressed={editing}
+              aria-label="Edit markdown"
+            >
+              <svg className="ico" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4" />
+              </svg>
+              <span className="lbl">Edit</span>
+            </button>
+            <button className="btn btn-red" onClick={startDownload} disabled={!count} aria-label="Download HTML">
+              <svg className="ico" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 4v11m-5-5 5 5 5-5M5 20h14" />
+              </svg>
+              <span className="lbl">Download HTML</span>
+            </button>
+          </div>
           <h1>{lab.title}</h1>
           {count > 0 && (
             <p>
@@ -231,21 +269,6 @@ export function Viewer({ lab, source, onSourceChange, nav, assets = {}, onAddIma
             </div>
           )}
         </div>
-        <nav className="rail" aria-label="Steps">
-          <ol>
-            {steps.map((s, n) => (
-              <li key={n} className={n === i ? 'on' : n < i ? 'done' : ''}>
-                <button onClick={() => go(n)} aria-current={n === i ? 'step' : undefined} aria-label={`${s.label}: ${s.title}`}>
-                  <span className="dot">{n < i ? '✓' : s.badge}</span>
-                  <span className="rail-text">
-                    <span className="rail-title">{s.title}</span>
-                    {s.duration > 0 && <small>{s.duration} min</small>}
-                  </span>
-                </button>
-              </li>
-            ))}
-          </ol>
-        </nav>
 
         <main className="stage" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
           {lab.warnings.length > 0 && i === 0 && (
@@ -293,6 +316,7 @@ export function Viewer({ lab, source, onSourceChange, nav, assets = {}, onAddIma
             </article>
           )}
         </main>
+        </div>
 
         {editing && (
           <aside className="editor" aria-label="Markdown editor">
@@ -330,6 +354,7 @@ export function Viewer({ lab, source, onSourceChange, nav, assets = {}, onAddIma
       )}
 
       {done && <Congrats lab={lab} onClose={closeDone} onRestart={restart} />}
+      {askWhiteboard && <DownloadDialog onDownload={(w) => void downloadHtml(w)} onClose={() => setAskWhiteboard(false)} />}
       {toast && (
         <div className="toast" role="status">
           {toast}

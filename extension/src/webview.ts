@@ -7,6 +7,7 @@ import { parseLab, slugify, linkedinText, type Lab, type Copyright } from '../..
 import { sanitize } from '../../src/lib/sanitize'
 import { wireDecks } from '../../src/lib/deck'
 import { exportLabHtml } from '../../src/lib/exportHtml'
+import { focusPaneAfterPager, scrollPaneForKey } from '../../src/lib/paneScroll'
 import { sandboxButtonHtml } from '../../src/lib/sandbox'
 import { colabButtonHtml, labNotebook, COLAB_ICON_PATHS, NOTEBOOK_LABEL, NOTEBOOK_TITLE } from '../../src/lib/colab'
 import '../../src/styles.css'
@@ -23,7 +24,7 @@ const vscode = acquireVsCodeApi()
 type FromHost =
   | { type: 'update'; text: string; fileName: string }
   | { type: 'goto'; index: number }
-  | { type: 'export' }
+  | { type: 'export'; whiteboard?: boolean }
 
 let lab: Lab | null = null
 let index = vscode.getState()?.index ?? 0
@@ -55,6 +56,7 @@ function copyright(c: Copyright, where: 'top' | 'bottom') {
 
 function render(keepScroll = false) {
   const root = $('app')
+  root.classList.add('lab-shell') // two columns; only the step column scrolls (src/styles.css)
   if (!lab) return
   const steps = lab.steps
   if (!steps.length) {
@@ -67,21 +69,22 @@ function render(keepScroll = false) {
   const last = index === steps.length - 1
   const left = steps.slice(index).reduce((a, x) => a + x.duration, 0)
   const c = lab.copyright
-  const scrollY = window.scrollY
+  const scrollY = document.querySelector('.pane')?.scrollTop ?? 0 // only the step column scrolls
 
   root.innerHTML = `
   <div class="layout">
-    <div class="lab-head">
-      <h1>${esc(lab.title)}</h1>
-      <p>${esc(s.label)} of ${esc(steps[steps.length - 1].badge)}${left ? ` · ${left} min left` : ''}</p>
-      ${lab.sandbox || lab.colab ? `<div class="sandbox-row">${sandboxButtonHtml(lab.sandbox, false)}${colabButtonHtml(lab.colab, false)}${notebookButtonHtml(lab)}</div>` : ''}
-    </div>
     <nav class="rail" aria-label="Steps"><ol>${steps
       .map(
         (x, n) =>
           `<li class="${n === index ? 'on' : n < index ? 'done' : ''}"><button data-go="${n}" aria-label="${esc(x.label)}: ${esc(x.title)}"><span class="dot">${n < index ? '✓' : esc(x.badge)}</span><span class="rail-text"><span class="rail-title">${esc(x.title)}</span>${x.duration ? `<small>${x.duration} min</small>` : ''}</span></button></li>`,
       )
       .join('')}</ol></nav>
+    <div class="pane" tabindex="-1">
+    <div class="lab-head">
+      <h1>${esc(lab.title)}</h1>
+      <p>${esc(s.label)} of ${esc(steps[steps.length - 1].badge)}${left ? ` · ${left} min left` : ''}</p>
+      ${lab.sandbox || lab.colab ? `<div class="sandbox-row">${sandboxButtonHtml(lab.sandbox, false)}${colabButtonHtml(lab.colab, false)}${notebookButtonHtml(lab)}</div>` : ''}
+    </div>
     <main class="stage">
       ${lab.warnings.length && index === 0 ? `<div class="warn-box">${lab.warnings.map((w) => `<p>${esc(w)}</p>`).join('')}</div>` : ''}
       <article class="sheet">
@@ -93,19 +96,25 @@ function render(keepScroll = false) {
         ${c && c.position !== 'top' ? copyright(c, 'bottom') : ''}
       </article>
     </main>
+    </div>
   </div>
   <footer class="pager">
     <button class="btn btn-outline" data-act="prev"${index === 0 ? ' disabled' : ''}>← Back</button>
     <div class="pager-dots">${steps.map((_, n) => `<i class="${n === index ? 'on' : n < index ? 'done' : ''}"></i>`).join('')}</div>
     <button class="btn ${last ? 'btn-red' : 'btn-ink'}" data-act="${last ? 'finish' : 'next'}">${last ? 'Finish ✓' : 'Next →'}</button>
   </footer>`
-  if (keepScroll) window.scrollTo(0, scrollY)
+  const pane = document.querySelector<HTMLElement>('.pane')
+  if (pane && keepScroll) pane.scrollTop = scrollY
+  // Phones: keep the current step's title in view in the row of steps
+  const row = document.querySelector<HTMLElement>('.rail ol')
+  const on = row?.querySelector<HTMLElement>('li.on')
+  if (row && on && row.scrollWidth > row.clientWidth) row.scrollLeft += on.getBoundingClientRect().left - row.getBoundingClientRect().left - (row.clientWidth - on.offsetWidth) / 2
 }
 
 function go(n: number) {
   index = n
-  render()
-  window.scrollTo({ top: 0 })
+  render() // a new step column, which starts at its top
+  focusPaneAfterPager(document.querySelector<HTMLElement>('.pane'))
   vscode.postMessage({ type: 'step', index })
 }
 
@@ -162,6 +171,7 @@ document.addEventListener('keydown', (e) => {
   if ((e.target as HTMLElement).closest?.('[data-deck], input, textarea') || !lab?.steps.length) return
   if (e.key === 'ArrowRight') index === lab.steps.length - 1 ? finish() : go(index + 1)
   if (e.key === 'ArrowLeft' && index > 0) go(index - 1)
+  scrollPaneForKey(document.querySelector<HTMLElement>('.pane'), e) // Page Down, Space… read the step
 })
 
 wireDecks(document)
@@ -177,13 +187,12 @@ window.addEventListener('message', async (event: MessageEvent<FromHost>) => {
   } else if (msg.type === 'goto') {
     if (lab && msg.index !== index && msg.index >= 0 && msg.index < lab.steps.length) {
       index = msg.index
-      render()
-      window.scrollTo({ top: 0 })
+      render() // the new step column starts at its top
     }
   } else if (msg.type === 'export') {
     if (!lab || !lab.steps.length) return vscode.postMessage({ type: 'exportError', message: 'This file has no steps yet.' })
     try {
-      const html = await exportLabHtml(lab, sanitize, lastText)
+      const html = await exportLabHtml(lab, sanitize, lastText, { whiteboard: msg.whiteboard === true })
       vscode.postMessage({ type: 'exported', html, suggestedName: `${slugify(lab.title)}.html` })
     } catch (err) {
       vscode.postMessage({ type: 'exportError', message: String(err) })

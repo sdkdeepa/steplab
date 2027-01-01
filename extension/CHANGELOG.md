@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.12
+- **Two columns, like Google's codelabs**, in the preview and in downloaded StepLab HTML: the steps stay on the left and only the step on the right scrolls, so **Next** and **Back** never make the page jump. **Page Down** and **Space** scroll the step. On phones, the steps are a row of titles at the top.
+- **Export as HTML** now asks whether to add a **Draw to explain** button to your downloaded StepLab HTML. It sits under the steps and opens the StepLab Whiteboard (powered by Excalidraw) in a new tab, so you can sketch ideas live while you teach. It needs internet and shows on computers only, not on phones. **Convert CLaaT to StepLab HTML** asks too.
+- Downloaded StepLab HTML: **Congratulations** now pops up when the learner scrolls to the end of the last step. Just arriving on the last step doesn't open it. Once per visit; **Finish ✓** still works. Export your labs again to get this.
+- Store tag `antigravity` is now `antigravity-ide`.
+
 ## 0.1.11
 - Clearer Colab steps on the extension page: what happens when you sign in, and how to switch to Colab if a kernel is already chosen.
 - Store tags: added `gde`, `devrel` and `developer-advocate`.

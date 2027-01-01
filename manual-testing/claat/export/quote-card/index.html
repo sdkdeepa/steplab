@@ -1,0 +1,192 @@
+
+<!doctype html>
+
+<html>
+<head>
+  <meta name="viewport" content="width=device-width, minimum-scale=1.0, initial-scale=1.0, user-scalable=yes">
+  <meta name="theme-color" content="#4F7DC9">
+  <meta charset="UTF-8">
+  <title>Build a Quote Card Web Page</title>
+  <link rel="stylesheet" href="//fonts.googleapis.com/css?family=Source+Code+Pro:400|Roboto:400,300,400italic,500,700|Roboto+Mono">
+  <link rel="stylesheet" href="//fonts.googleapis.com/icon?family=Material+Icons">
+  <link rel="stylesheet" href="https://storage.googleapis.com/claat-public/codelab-elements.css">
+  <style>
+    .success {
+      color: #1e8e3e;
+    }
+    .error {
+      color: red;
+    }
+  </style>
+</head>
+<body>
+  <google-codelab-analytics gaid="UA-49880327-14" ga4id=""></google-codelab-analytics>
+  <google-codelab codelab-gaid=""
+                  codelab-ga4id=""
+                  id="quote-card"
+                  title="Build a Quote Card Web Page"
+                  environment="web"
+                  feedback-link="https://github.com/sdkdeepa/steplab/issues">
+
+      <google-codelab-step label="Overview" duration="2">
+        <p>In this codelab you&#39;ll build a small web page that shows a quote and changes it when you click a button.</p>
+<h2 class="checklist" is-upgraded>What you&#39;ll learn</h2>
+<ul class="checklist">
+<li>How an HTML page, a CSS file and a JavaScript file work together</li>
+<li>How to <strong>serve a page locally</strong> and open it in your browser</li>
+<li>How to make a button change the page</li>
+</ul>
+<h2 is-upgraded>What you&#39;ll build</h2>
+<p class="image-container"><img alt="The finished quote card page" src="img/2c9dad194e72fff2.png"></p>
+<h2 is-upgraded>What you&#39;ll need</h2>
+<ul>
+<li>A laptop with Chrome, Edge, Firefox or Safari</li>
+<li><a href="https://nodejs.org" target="_blank">Node.js</a> 18 or newer</li>
+<li>A code editor, like VS Code or Antigravity IDE</li>
+</ul>
+<aside class="warning"><p><strong>This is a test codelab.</strong> It exists to check that StepLab converts Google CLaaT codelabs correctly. Every kind of content CLaaT makes appears at least once.</p>
+</aside>
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="Step 1 · Set up your folder" duration="5">
+        <ol type="1">
+<li>Open a terminal.</li>
+<li>Make a folder for the project and go into it.</li>
+<li>Start a small local web server.</li>
+</ol>
+<pre><code language="language-bash" class="language-bash">mkdir quote-card &amp;&amp; cd quote-card
+npx serve .
+</code></pre>
+<p>You should see something like this:</p>
+<p class="image-container"><img alt="A terminal serving the folder" src="img/178fe38c39d8caea.png"></p>
+<aside class="special"><p><strong>Tip:</strong> Leave this terminal open. The server keeps running while you work, and refreshing the browser shows your latest changes.</p>
+</aside>
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="Step 2 - Write the HTML" duration="6">
+        <p>Create a file called <code>index.html</code> in the folder and add:</p>
+<pre><code language="language-html" class="language-html">&lt;!doctype html&gt;
+&lt;html lang=&quot;en&quot;&gt;
+&lt;head&gt;
+  &lt;meta charset=&quot;utf-8&quot;&gt;
+  &lt;title&gt;Quote Card&lt;/title&gt;
+  &lt;link rel=&quot;stylesheet&quot; href=&quot;style.css&quot;&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;main class=&quot;card&quot;&gt;
+    &lt;p id=&quot;quote&quot;&gt;Simple things, done well.&lt;/p&gt;
+    &lt;p id=&quot;who&quot;&gt;A wise teacher&lt;/p&gt;
+    &lt;button id=&quot;next&quot;&gt;New quote&lt;/button&gt;
+  &lt;/main&gt;
+  &lt;script src=&quot;app.js&quot;&gt;&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+</code></pre>
+<p>Your editor should look like this:</p>
+<p class="image-container"><img alt="index.html open in a code editor" src="img/d89ed923fb6767cd.png"></p>
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="Step 3 - Style it with CSS" duration="5">
+        <p>Create <code>style.css</code>:</p>
+<pre><code language="language-css" class="language-css">body {
+  font-family: system-ui, sans-serif;
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  background: #f4f6f8;
+}
+.card {
+  background: white;
+  padding: 32px 40px;
+  border-radius: 22px;
+  text-align: center;
+}
+#next {
+  background: #e8251a;
+  color: white;
+  border: 0;
+  border-radius: 999px;
+  padding: 12px 24px;
+}
+</code></pre>
+<table>
+<tr><td colspan="1" rowspan="1"><p><strong>Property</strong></p>
+</td><td colspan="1" rowspan="1"><p><strong>What it does</strong></p>
+</td></tr>
+<tr><td colspan="1" rowspan="1"><p><code>display: grid</code> with <code>place-items: center</code></p>
+</td><td colspan="1" rowspan="1"><p>Puts the card in the middle of the page</p>
+</td></tr>
+<tr><td colspan="1" rowspan="1"><p><code>border-radius</code></p>
+</td><td colspan="1" rowspan="1"><p>Rounds the corners</p>
+</td></tr>
+<tr><td colspan="1" rowspan="1"><p><code>#next</code></p>
+</td><td colspan="1" rowspan="1"><p>Styles only the button with <code>id=&#34;next&#34;</code></p>
+</td></tr>
+</table>
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="Step 4 - Add the button" duration="6">
+        <p>Create <code>app.js</code>:</p>
+<pre><code language="language-javascript" class="language-javascript">const quotes = [
+  [&#x27;Simple things, done well.&#x27;, &#x27;A wise teacher&#x27;],
+  [&#x27;Small steps add up.&#x27;, &#x27;Someone patient&#x27;],
+  [&#x27;Make it work, then make it nice.&#x27;, &#x27;A builder&#x27;],
+]
+let i = 0
+document.getElementById(&#x27;next&#x27;).addEventListener(&#x27;click&#x27;, () =&gt; {
+  i = (i + 1) % quotes.length
+  document.getElementById(&#x27;quote&#x27;).textContent = quotes[i][0]
+  document.getElementById(&#x27;who&#x27;).textContent = quotes[i][1]
+})
+</code></pre>
+<p>Here&#39;s how the three files work together:</p>
+<p class="image-container"><img alt="Three files, one page" src="img/d44b8aa1ae54a94b.png"></p>
+<aside class="warning"><p><strong>Check the file names.</strong> The page looks for exactly <code>style.css</code> and <code>app.js</code>. A typo means no style or a button that does nothing.</p>
+</aside>
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="Step 5 - Check your work" duration="3">
+        <p>Refresh <a href="http://localhost:3000" target="_blank">http://localhost:3000</a> and click <strong>New quote</strong>. The quote changes each time:</p>
+<p class="image-container"><img alt="The page after clicking New quote" src="img/5c70ca174135660e.png"></p>
+<ul class="checklist">
+<li>The card sits in the middle of the page</li>
+<li>The button is red and rounded</li>
+<li>Clicking it changes the quote</li>
+</ul>
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="Troubleshooting" duration="2">
+        <table>
+<tr><td colspan="1" rowspan="1"><p><strong>Problem</strong></p>
+</td><td colspan="1" rowspan="1"><p><strong>Fix</strong></p>
+</td></tr>
+<tr><td colspan="1" rowspan="1"><p>The page has no style</p>
+</td><td colspan="1" rowspan="1"><p>Check that <code>style.css</code> is in the same folder as <code>index.html</code></p>
+</td></tr>
+<tr><td colspan="1" rowspan="1"><p>The button does nothing</p>
+</td><td colspan="1" rowspan="1"><p>Open the browser console and look for a red error</p>
+</td></tr>
+<tr><td colspan="1" rowspan="1"><p><code>npx: command not found</code></p>
+</td><td colspan="1" rowspan="1"><p>Install Node.js 18 or newer, then open a new terminal</p>
+</td></tr>
+</table>
+<p>That&#39;s it. You built a quote card. <em>Made as a StepLab test codelab.</em></p>
+
+      </google-codelab-step>
+
+  </google-codelab>
+
+  <script src="https://storage.googleapis.com/claat-public/native-shim.js"></script>
+  <script src="https://storage.googleapis.com/claat-public/custom-elements.min.js"></script>
+  <script src="https://storage.googleapis.com/claat-public/prettify.js"></script>
+  <script src="https://storage.googleapis.com/claat-public/codelab-elements.js"></script>
+  <script src="//support.google.com/inapp/api.js"></script>
+
+</body>
+</html>

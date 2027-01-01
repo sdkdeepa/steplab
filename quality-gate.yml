@@ -19,7 +19,7 @@ inputs:
   - type: junit
     path: test-results/e2e.xml
     suite: e2e
-    min_checks: 27
+    min_checks: 55
 policy:
   required: ["e2e::*"]
 output:
